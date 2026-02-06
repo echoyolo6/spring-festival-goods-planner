@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春节年货清单断舍离助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 50%, #ffb347 100%);
+            min-height: 100vh;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .title {
+            text-align: center;
+            color: #d32f2f;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .emoji-icon {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .form-label {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #d32f2f;
+            box-shadow: 0 0 10px rgba(211, 47, 47, 0.3);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #d32f2f 0%, #f44336 100%);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(211, 47, 47, 0.4);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #fff9c4 0%, #ffe082 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            color: #d32f2f;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .item-result {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .item-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .item-amount {
+            font-size: 1.5rem;
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .item-note {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #ffcdd2 0%, #ef9a9a 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .warning-title {
+            color: #b71c1c;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .warning-content {
+            color: #d32f2f;
+            font-size: 1.1rem;
+        }
+
+        .days-highlight {
+            color: #b71c1c;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .tips-box {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .tips-title {
+            color: #1976d2;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tips-item {
+            color: #424242;
+            margin-bottom: 5px;
+        }
+
+        .lantern {
+            position: fixed;
+            font-size: 4rem;
+            animation: swing 3s infinite ease-in-out;
+            z-index: 1000;
+        }
+
+        .lantern-left {
+            top: 20px;
+            left: 20px;
+            animation-delay: 0s;
+        }
+
+        .lantern-right {
+            top: 20px;
+            right: 20px;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            
+            .lantern {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lantern lantern-left">🏮</div>
+    <div class="lantern lantern-right">🏮</div>
+
+    <div class="container">
+        <div class="main-card">
+            <h1 class="title">🧧 春节年货清单断舍离助手 🧧</h1>
+            <p class="subtitle">告别"买太多吃不完"的烦恼，科学规划春节年货！</p>
+            
+            <div class="text-center mb-4">
+                <span class="emoji-icon">🍊</span>
+            </div>
+
+            <form id="yearGoodsForm">
+                <div class="mb-4">
+                    <label class="form-label">👨‍👩‍👧‍👦 家庭人口数</label>
+                    <input type="number" class="form-control" id="familySize" min="1" max="20" value="4" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">📅 春节天数</label>
+                    <input type="number" class="form-control" id="holidayDays" min="1" max="15" value="7" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🍊 砂糖橘日均食用量（斤）</label>
+                    <select class="form-select" id="tangerineRate">
+                        <option value="0.3">🐢 少吃 (每人每天0.3斤)</option>
+                        <option value="0.5">😐 正常 (每人每天0.5斤)</option>
+                        <option value="0.8" selected>😋 爱吃 (每人每天0.8斤)</option>
+                        <option value="1.2">🔥 超爱吃 (每人每天1.2斤)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🥜 瓜子日均食用量（两）</label>
+                    <select class="form-select" id="seedsRate">
+                        <option value="1">🐢 少吃 (每人每天1两)</option>
+                        <option value="2">😐 正常 (每人每天2两)</option>
+                        <option value="3" selected>😋 爱吃 (每人每天3两)</option>
+                        <option value="5">🔥 超爱吃 (每人每天5两)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🥜 坚果日均食用量（两）</label>
+                    <select class="form-select" id="nutsRate">
+                        <option value="0.5">🐢 少吃 (每人每天0.5两)</option>
+                        <option value="1" selected>😐 正常 (每人每天1两)</option>
+                        <option value="2">😋 爱吃 (每人每天2两)</option>
+                        <option value="3">🔥 超爱吃 (每人每天3两)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🍎 其他水果日均食用量（斤）</label>
+                    <select class="form-select" id="fruitsRate">
+                        <option value="0.2">🐢 少吃 (每人每天0.2斤)</option>
+                        <option value="0.4" selected>😐 正常 (每人每天0.4斤)</option>
+                        <option value="0.6">😋 爱吃 (每人每天0.6斤)</option>
+                        <option value="1">🔥 超爱吃 (每人每天1斤)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🍬 糖果日均食用量（两）</label>
+                    <select class="form-select" id="candyRate">
+                        <option value="0.5">🐢 少吃 (每人每天0.5两)</option>
+                        <option value="1" selected>😐 正常 (每人每天1两)</option>
+                        <option value="2">😋 爱吃 (每人每天2两)</option>
+                        <option value="3">🔥 超爱吃 (每人每天3两)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🥤 饮料日均食用量（瓶）</label>
+                    <select class="form-select" id="drinksRate">
+                        <option value="0.5">🐢 少喝 (每人每天0.5瓶)</option>
+                        <option value="1" selected>😐 正常 (每人每天1瓶)</option>
+                        <option value="1.5">😋 爱喝 (每人每天1.5瓶)</option>
+                        <option value="2">🔥 超爱喝 (每人每天2瓶)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🥩 肉类日均食用量（斤）</label>
+                    <select class="form-select" id="meatRate">
+                        <option value="0.1">🐢 少吃 (每人每天0.1斤)</option>
+                        <option value="0.2" selected>😐 正常 (每人每天0.2斤)</option>
+                        <option value="0.3">😋 爱吃 (每人每天0.3斤)</option>
+                        <option value="0.5">🔥 超爱吃 (每人每天0.5斤)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🍫 零食日均食用量（两）</label>
+                    <select class="form-select" id="snacksRate">
+                        <option value="0.5">🐢 少吃 (每人每天0.5两)</option>
+                        <option value="1" selected>😐 正常 (每人每天1两)</option>
+                        <option value="2">😋 爱吃 (每人每天2两)</option>
+                        <option value="3">🔥 超爱吃 (每人每天3两)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🥛 乳制品日均食用量（盒）</label>
+                    <select class="form-select" id="dairyRate">
+                        <option value="0.5">🐢 少喝 (每人每天0.5盒)</option>
+                        <option value="1" selected>😐 正常 (每人每天1盒)</option>
+                        <option value="1.5">😋 爱喝 (每人每天1.5盒)</option>
+                        <option value="2">🔥 超爱喝 (每人每天2盒)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">🧈 饼干糕点日均食用量（两）</label>
+                    <select class="form-select" id="biscuitsRate">
+                        <option value="0.5">🐢 少吃 (每人每天0.5两)</option>
+                        <option value="1" selected>😐 正常 (每人每天1两)</option>
+                        <option value="2">😋 爱吃 (每人每天2两)</option>
+                        <option value="3">🔥 超爱吃 (每人每天3两)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">👶 家中小孩数量</label>
+                    <input type="number" class="form-control" id="childCount" min="0" max="10" value="1">
+                </div>
+
+                <button type="submit" class="btn btn-calculate">
+                    🧮 重新计算年货清单
+                </button>
+            </form>
+
+            <div id="resultArea" style="display: none;">
+                <div class="result-card">
+                    <h3 class="result-title">📋 推荐年货清单</h3>
+                    
+                    <div style="background: #ffecb3; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                        <h4 style="color: #d32f2f; font-weight: bold; margin-bottom: 10px; text-align: center;">📊 总采购量汇总</h4>
+                        <div id="totalSummary" style="color: #333; font-size: 1.1rem;"></div>
+                    </div>
+                    
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🍊 砂糖橘</span>
+                            <span class="item-amount" id="tangerineResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="tangerineNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🥜 瓜子</span>
+                            <span class="item-amount" id="seedsResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="seedsNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🥜 坚果</span>
+                            <span class="item-amount" id="nutsResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="nutsNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🍎 其他水果</span>
+                            <span class="item-amount" id="fruitsResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="fruitsNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🍬 糖果</span>
+                            <span class="item-amount" id="candyResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="candyNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🥤 饮料/酒水</span>
+                            <span class="item-amount" id="drinksResult">0 瓶</span>
+                        </div>
+                        <div class="item-note" id="drinksNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🥩 肉类</span>
+                            <span class="item-amount" id="meatResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="meatNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🍫 零食</span>
+                            <span class="item-amount" id="snacksResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="snacksNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🥛 乳制品</span>
+                            <span class="item-amount" id="dairyResult">0 盒</span>
+                        </div>
+                        <div class="item-note" id="dairyNote"></div>
+                    </div>
+
+                    <div class="item-result">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="item-name">🧈 饼干糕点</span>
+                            <span class="item-amount" id="biscuitsResult">0 斤</span>
+                        </div>
+                        <div class="item-note" id="biscuitsNote"></div>
+                    </div>
+                </div>
+
+                <div id="warningArea" class="warning-box">
+                    <h3 class="warning-title">⚠️ 砂糖橘预警</h3>
+                    <p class="warning-content" id="warningContent"></p>
+                </div>
+
+                <div class="tips-box">
+                    <h4 class="tips-title">💡 节年货小贴士</h4>
+                    <p class="tips-item">🍊 砂糖橘：每次不超过0.8斤，建议分2-3次购买，保持新鲜</p>
+                    <p class="tips-item">🥜 瓜子坚果：选择无添加的原味更健康，混合口味更受欢迎</p>
+                    <p class="tips-item">🍎 其他水果：苹果、香蕉、葡萄等搭配，注意保存方法</p>
+                    <p class="tips-item">🍬 糖果：软糖和硬糖搭配，注意适量，避免蛀牙</p>
+                    <p class="tips-item">🥤 饮料：果汁、可乐、茶饮料按3:3:2比例，满足不同口味</p>
+                    <p class="tips-item">🥩 肉类：腊肉、香肠等腌制肉类保存时间较长，可提前购买</p>
+                    <p class="tips-item">🍫 零食：薯片、饼干等膨化食品注意防潮保存</p>
+                    <p class="tips-item">🥛 乳制品：牛奶、酸奶等注意保质期，建议近期食用</p>
+                    <p class="tips-item">🧈 饼干糕点：选择密封包装，避免受潮变质</p>
+                    <p class="tips-item">💾 采购时间：年货提前3-5天购买最佳，保证新鲜度</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 年货计算核心逻辑
+        const calculateYearGoods = (e) => {
+            if (e) e.preventDefault();
+
+            // 获取所有输入值
+            const familySize = parseInt(document.getElementById('familySize').value);
+            const holidayDays = parseInt(document.getElementById('holidayDays').value);
+            const tangerineRate = parseFloat(document.getElementById('tangerineRate').value);
+            const seedsRate = parseFloat(document.getElementById('seedsRate').value);
+            const nutsRate = parseFloat(document.getElementById('nutsRate').value);
+            const fruitsRate = parseFloat(document.getElementById('fruitsRate').value);
+            const candyRate = parseFloat(document.getElementById('candyRate').value);
+            const drinksRate = parseFloat(document.getElementById('drinksRate').value);
+            const meatRate = parseFloat(document.getElementById('meatRate').value);
+            const snacksRate = parseFloat(document.getElementById('snacksRate').value);
+            const dairyRate = parseFloat(document.getElementById('dairyRate').value);
+            const biscuitsRate = parseFloat(document.getElementById('biscuitsRate').value);
+            const childCount = parseInt(document.getElementById('childCount').value);
+
+            // 砂糖橘计算：人数 × 天数 × 日均食用量（增加20%备用量）
+            const tangerineTotal = Math.ceil(familySize * holidayDays * tangerineRate * 1.2);
+            
+            // 瓜子计算：人数 × 天数 × 日均食用量 ÷ 10 (两转斤) + 基础储备量
+            const seedsTotal = Math.ceil((familySize * holidayDays * seedsRate) / 10 + 2);
+
+            // 坚果计算：人数 × 天数 × 日均食用量 ÷ 10 (两转斤)
+            const nutsTotal = Math.ceil((familySize * holidayDays * nutsRate) / 10 + 1);
+
+            // 其他水果计算：人数 × 天数 × 日均食用量
+            const fruitsTotal = Math.ceil(familySize * holidayDays * fruitsRate);
+
+            // 糖果计算：人数 × 天数 × 日均食用量 ÷ 10 (两转斤) + 小孩额外量
+            const candyTotal = Math.ceil((familySize * holidayDays * candyRate) / 10 + (childCount * 0.5));
+
+            // 饮料/酒水计算：人数 × 天数 × 日均食用量
+            const drinksTotal = Math.ceil(familySize * holidayDays * drinksRate);
+
+            // 肉类计算：人数 × 天数 × 日均食用量
+            const meatTotal = Math.ceil(familySize * holidayDays * meatRate);
+
+            // 零食计算：人数 × 天数 × 日均食用量 ÷ 10 (两转斤)
+            const snacksTotal = Math.ceil((familySize * holidayDays * snacksRate) / 10 + 1);
+
+            // 乳制品计算：人数 × 天数 × 日均食用量
+            const dairyTotal = Math.ceil(familySize * holidayDays * dairyRate);
+
+            // 饼干糕点计算：人数 × 天数 × 日均食用量 ÷ 10 (两转斤)
+            const biscuitsTotal = Math.ceil((familySize * holidayDays * biscuitsRate) / 10 + 1);
+
+            // 显示结果
+            document.getElementById('tangerineResult').textContent = `${tangerineTotal} 斤`;
+            document.getElementById('tangerineNote').textContent = `建议分2-3次购买，每次 ${Math.ceil(tangerineTotal/3)} 斤左右，保持新鲜`;
+            
+            document.getElementById('seedsResult').textContent = `${seedsTotal} 斤`;
+            document.getElementById('seedsNote').textContent = '建议选择多种口味混合装，原味和五香搭配';
+            
+            document.getElementById('nutsResult').textContent = `${nutsTotal} 斤`;
+            document.getElementById('nutsNote').textContent = '开心果、腰果、核桃混合装，送礼和自用';
+
+            document.getElementById('fruitsResult').textContent = `${fruitsTotal} 斤`;
+            document.getElementById('fruitsNote').textContent = '苹果、香蕉、葡萄等搭配，均衡营养';
+
+            document.getElementById('candyResult').textContent = `${candyTotal} 斤`;
+            document.getElementById('candyNote').textContent = `包含儿童糖果 ${Math.ceil(childCount * 0.5)} 斤，建议软糖和硬糖搭配`;
+            
+            document.getElementById('drinksResult').textContent = `${drinksTotal} 瓶`;
+            document.getElementById('drinksNote').textContent = '建议果汁、可乐、茶饮料按3:3:2比例购买';
+
+            document.getElementById('meatResult').textContent = `${meatTotal} 斤`;
+            document.getElementById('meatNote').textContent = '腊肉、香肠等腌制肉类，保存时间较长';
+
+            document.getElementById('snacksResult').textContent = `${snacksTotal} 斤`;
+            document.getElementById('snacksNote').textContent = '薯片、饼干、坚果混合装，满足不同口味';
+
+            document.getElementById('dairyResult').textContent = `${dairyTotal} 盒`;
+            document.getElementById('dairyNote').textContent = '牛奶、酸奶、豆浆搭配，健康营养';
+
+            document.getElementById('biscuitsResult').textContent = `${biscuitsTotal} 斤`;
+            document.getElementById('biscuitsNote').textContent = '饼干、蛋糕、点心混合，适合招待客人';
+
+            // 计算并显示总采购量汇总（在所有单项更新完成后）
+            const totalSummary = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <div><strong>🍊 砂糖橘：</strong>${tangerineTotal} 斤</div>
+                    <div><strong>🥜 瓜子：</strong>${seedsTotal} 斤</div>
+                    <div><strong>🥜 坚果：</strong>${nutsTotal} 斤</div>
+                    <div><strong>🍎 其他水果：</strong>${fruitsTotal} 斤</div>
+                    <div><strong>🍬 糖果：</strong>${candyTotal} 斤</div>
+                    <div><strong>🥤 饮料/酒水：</strong>${drinksTotal} 瓶</div>
+                    <div><strong>🥩 肉类：</strong>${meatTotal} 斤</div>
+                    <div><strong>🍫 零食：</strong>${snacksTotal} 斤</div>
+                    <div><strong>🥛 乳制品：</strong>${dairyTotal} 盒</div>
+                    <div><strong>🧈 饼干糕点：</strong>${biscuitsTotal} 斤</div>
+                </div>
+            `;
+            document.getElementById('totalSummary').innerHTML = totalSummary;
+
+            // 砂糖橘预警功能
+            const warningArea = document.getElementById('warningArea');
+            const warningContent = document.getElementById('warningContent');
+            
+            if (tangerineRate >= 0.8) {
+                warningArea.style.display = 'block';
+                const daysToYellow = Math.max(3, Math.floor(7 / tangerineRate));
+                warningContent.innerHTML = `
+                    ⚠️ 警告：根据您的砂糖橘食用速度，
+                    <span class="days-highlight">${daysToYellow}天</span>
+                    后您的皮肤可能会变成"小黄人"！<br><br>
+                    😅 建议：<br>
+                    • 每天不要超过0.8斤，约30-40颗<br>
+                    • 可以搭配其他水果食用<br>
+                    • 砂糖橘富含维生素C，但含有大量β-胡萝卜素<br>
+                    • 如果皮肤变黄，停止食用后1-2周会恢复正常，无害健康
+                `;
+            } else {
+                warningArea.style.display = 'none';
+            }
+
+            // 显示结果区域
+            document.getElementById('resultArea').style.display = 'block';
+            
+            // 滚动到结果区域
+            document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // 表单提交事件
+        document.getElementById('yearGoodsForm').addEventListener('submit', calculateYearGoods);
+
+        // 页面加载时自动计算并显示结果
+        window.addEventListener('load', () => {
+            calculateYearGoods(null);
+            
+            // 添加春节氛围的彩带效果
+            const createConfetti = () => {
+                const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff8e8e'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        width: 10px;
+                        height: 10px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        left: ${Math.random() * 100}vw;
+                        top: -10px;
+                        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                        animation: fall ${3 + Math.random() * 2}s linear infinite;
+                        z-index: 999;
+                    `;
+                    document.body.appendChild(confetti);
+                }
+            };
+
+            // 添加彩带动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(100vh) rotate(720deg);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            createConfetti();
+        });
+    </script>
+</body>
+</html>
